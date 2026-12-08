@@ -62,12 +62,14 @@ short "new settings" message, and after that only genuinely new flats.
 
 | I want… | Change this |
 |---|---|
-| a lower budget | `max_rent` and `max_total` (rent + fees) |
+| a different budget (higher or lower) | `max_rent` and `max_total` (rent + fees), `min_rent` for the cheapest |
 | a bigger flat | `min_area = 50` |
 | 2 or 3 rooms only | `min_rooms = 2`, `max_rooms = 3` |
 | only some parts of Brno | `districts = ["Brno-střed", "Brno-Královo Pole"]` (names below) |
 | commute times to my work | add a `[[location.places]]` block with its coordinates |
 | only flats ≤ 30 min from work | `max_minutes = 30` in that place's block |
+| only furnished flats | `furniture = ["furnished", "partly furnished"]` |
+| only empty (unfurnished) flats | `furniture = ["unfurnished"]` |
 | no flats without a lift | `skip_labels = ["no lift"]` |
 | only flats where pets are OK | `require_labels = ["pets OK"]` |
 | nothing in a basement | `skip_words = ["suterén"]` |

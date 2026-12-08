@@ -87,6 +87,8 @@
   .fg input{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:var(--r-chip);background:rgba(0,0,0,.25);color:var(--fg);color-scheme:dark;line-height:1.5}
   .fg input:focus{outline:none;border-color:var(--accent)}
   .fg input[type=search]{width:170px}
+  .fg input.rng{width:78px;margin-left:4px}
+  .fg .dash{font-size:11px;color:var(--fg4);margin:0 2px;text-transform:none;letter-spacing:0}
   .link{font:inherit;font-size:12px;background:none;border:0;color:var(--accent);cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
   .count{font-size:var(--t-meta);letter-spacing:.06em;text-transform:uppercase;color:var(--fg4);margin:0 0 4px}
   .count b{color:var(--fg);font-family:var(--font-num);font-size:.9rem}
@@ -201,35 +203,37 @@ const I18N = {
   en: {h1:"Flats", app:"Flats for rent", map:"Map", near:p=>`Closest to ${p}`, watch:"Watcher", edit:"Change settings",
        updated:a=>`updated ${a}`, ago:"ago", min:"min", h:"h", any:"all",
        g_only:"Only", alert:"matches my alerts", newf:"new (24 h)", fees:"known fees",
-       g_total:"Total with fees", upto:v=>`up to ${v}`, g_area:"Size", from:v=>`from ${v} m²`, g_rooms:"Rooms", g_zone:"Area",
+       g_total:"Total with fees", upto:v=>`up to ${v}`, g_area:"Size", from:v=>`from ${v} m²`, g_rooms:"Rooms", g_zone:"Area", g_rent:"Rent only", min_:"min", max_:"max",
+       g_furn:"Furniture", furn:{f:"furnished",p:"partly",u:"unfurnished",n:"not stated"},
        g_mhd:p=>`Transit to ${p}`, g_must:"Must have", g_avail:"Free by", g_q:"Search", q_ph:"street, district…", g_sort:"Sort", reset:"reset filters",
        sNew:"newest", sCheap:"cheapest total", sBig:"biggest", sAvail:"soonest free", sTo:p=>`closest to ${p}`,
        shown:(n,t)=>`Showing <b>${n}</b> of ${t}`, none:"No flats match these filters. Try loosening them.", more:"Show more",
        plusfees:"fees", incl:"incl. fees", nofees:"fees not stated", deposit:"deposit", NEW:"NEW",
        before:"listed before watching started", seen:"first seen", also:"also", noTransit:"No transit data yet.",
-       why:{late:"free too late for your alerts", label:"a label from your alert settings", word:"contains a word you skip", far:"too far for your max_minutes"},
+       why:{furn:"furniture doesn't match your alerts", late:"free too late for your alerts", label:"a label from your alert settings", word:"contains a word you skip", far:"too far for your max_minutes"},
        muted:"No alert:", down:"down", k_new:"New 24 h", k_total:"In range", k_alerts:"Alert filters", k_none:"none",
        k_skip:"skip", k_need:"need", k_words:"words", k_by:"free by",
        stale:"Data is more than 1 hour old. The scheduled check may have stopped; it usually catches up by itself.",
        loadErr:"Couldn't load the data yet. If the watcher was just set up, wait for its first run (about 5 minutes) and reload.",
-       must_opts:{"lift":"lift","balcony":"balcony","loggia":"loggia","terrace":"terrace","furnished":"furnished","pets ok":"pets OK","no agency fee":"no agency fee"},
+       must_opts:{"lift":"lift","balcony":"balcony","loggia":"loggia","terrace":"terrace","pets ok":"pets OK","no agency fee":"no agency fee"},
        leg:p=>[`${p} ≤ 20 min`,"≤ 35","longer","unknown"], approx:"faded = approximate position",
        today:"today", yest:"yesterday", countNote:"Portal counts are all listings in your price and size range, before the district filter. Km are straight-line; ≈ means the position is only approximate."},
   cs: {h1:"Byty", app:"Byty k pronájmu", map:"Mapa", near:p=>`Nejblíž: ${p}`, watch:"Hlídač", edit:"Změnit nastavení",
        updated:a=>`aktualizováno ${a}`, ago:"", min:"min", h:"h", any:"vše",
        g_only:"Jen", alert:"podle zpráv", newf:"nové (24 h)", fees:"se známými zálohami",
-       g_total:"Celkem se zálohami", upto:v=>`do ${v}`, g_area:"Plocha", from:v=>`od ${v} m²`, g_rooms:"Pokoje", g_zone:"Oblast",
+       g_total:"Celkem se zálohami", upto:v=>`do ${v}`, g_area:"Plocha", from:v=>`od ${v} m²`, g_rooms:"Pokoje", g_zone:"Oblast", g_rent:"Jen nájem", min_:"od", max_:"do",
+       g_furn:"Vybavení", furn:{f:"vybavený",p:"částečně",u:"nevybavený",n:"neuvedeno"},
        g_mhd:p=>`MHD na ${p}`, g_must:"Musí mít", g_avail:"Volné do", g_q:"Hledat", q_ph:"ulice, čtvrť…", g_sort:"Řadit", reset:"zrušit filtry",
        sNew:"nejnovější", sCheap:"nejlevnější celkem", sBig:"největší", sAvail:"nejdřív volné", sTo:p=>`nejblíž ${p}`,
        shown:(n,t)=>`Zobrazeno <b>${n}</b> z ${t}`, none:"Filtrům nic neodpovídá. Zkus je povolit.", more:"Další",
        plusfees:"zálohy", incl:"vč. poplatků", nofees:"zálohy neuvedeny", deposit:"kauce", NEW:"NOVÉ",
        before:"už před spuštěním", seen:"poprvé", also:"také", noTransit:"Zatím bez údajů o MHD.",
-       why:{late:"volné až po termínu", label:"štítek z nastavení zpráv", word:"obsahuje vynechané slovo", far:"moc daleko (max_minutes)"},
+       why:{furn:"vybavení neodpovídá nastavení zpráv", late:"volné až po termínu", label:"štítek z nastavení zpráv", word:"obsahuje vynechané slovo", far:"moc daleko (max_minutes)"},
        muted:"Bez zprávy:", down:"výpadek", k_new:"Nové 24 h", k_total:"V rozsahu", k_alerts:"Filtry zpráv", k_none:"žádné",
        k_skip:"vynechat", k_need:"vyžadovat", k_words:"slova", k_by:"volné do",
        stale:"Data jsou starší než hodina. Plánovaná kontrola se možná zastavila; obvykle se sama dožene.",
        loadErr:"Data se zatím nepodařilo načíst. Pokud byl hlídač právě nastaven, počkej na první běh (asi 5 minut) a obnov stránku.",
-       must_opts:{"lift":"výtah","balcony":"balkon","loggia":"lodžie","terrace":"terasa","furnished":"vybavený","pets ok":"zvíře OK","no agency fee":"bez provize"},
+       must_opts:{"lift":"výtah","balcony":"balkon","loggia":"lodžie","terrace":"terasa","pets ok":"zvíře OK","no agency fee":"bez provize"},
        leg:p=>[`${p} do 20 min`,"do 35","víc","neznámo"], approx:"průhledná = poloha jen přibližně",
        today:"dnes", yest:"včera", countNote:"Počty u portálů jsou všechny inzeráty v ceně a ploše, před filtrem čtvrti. Km vzdušnou čarou; ≈ = poloha jen přibližně."}
 };
@@ -239,7 +243,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const kc = n => n == null ? "" : n.toLocaleString("cs-CZ").replace(/\s/g, " ") + " Kč";
 const kk = n => (n / 1000).toLocaleString("cs-CZ", {maximumFractionDigits: 1}) + "k";
 const KEY = "flatwatcher-filters-v2";
-const DEF = {alert:true, nw:false, fees:false, total:"", area:"", rooms:[], zone:[], mhd:"", must:[], avail:"", q:"", sort:"new"};
+const DEF = {alert:true, nw:false, fees:false, total:"", tmin:"", rent:"", rmin:"", area:"", amax:"", furn:[], rooms:[], zone:[], mhd:"", must:[], avail:"", q:"", sort:"new"};
 const state = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const mhdCls = m => !m ? "n" : m <= 20 ? "g" : m <= 35 ? "y" : "r";
@@ -267,12 +271,18 @@ function chips(key, opts, multi){
     return `<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}" data-m="${multi ? 1 : 0}" aria-pressed="${on}">${esc(t)}</button>`;
   }).join("");
 }
+const range = (a, b, step) => `<input type="number" class="rng" data-r="${a}" min="0" step="${step}" placeholder="${esc(L.min_)}" value="${esc(state[a])}"><span class="dash">–</span><input type="number" class="rng" data-r="${b}" min="0" step="${step}" placeholder="${esc(L.max_)}" value="${esc(state[b])}">`;
+function syncChips(){
+  for (const b of $("fbar").querySelectorAll('.chip[data-m="0"]')) b.setAttribute("aria-pressed", String(state[b.dataset.k]) === b.dataset.v);
+}
 const toggle = (key, t) => `<button type="button" class="chip" data-k="${key}" data-t="1" aria-pressed="${!!state[key]}">${esc(t)}</button>`;
 
 function presets(){
   const tot = DATA.items.map(i => i.total || i.price).filter(Boolean).sort((a, b) => a - b);
   const q = f => Math.round(tot[Math.floor(f * (tot.length - 1))] / 1000) * 1000;
-  PRESETS.total = tot.length ? [...new Set([.2, .4, .6, .8].map(q))].filter(v => v > 0 && v < tot[tot.length - 1]) : [];
+  const lo = tot.length ? q(.1) : 0, hi = tot.length ? q(.97) : 0, step = hi - lo > 16000 ? 4000 : 2000;
+  PRESETS.total = [];
+  for (let v = Math.ceil(lo / step) * step; v < hi; v += step) PRESETS.total.push(v);
   const amin = Math.min(...DATA.items.map(i => i.area || 999));
   PRESETS.area = [40, 50, 60, 75, 90].filter(v => v > amin).slice(0, 4);
 }
@@ -280,8 +290,10 @@ function presets(){
 function drawBar(){
   const p = P0(), html = [];
   html.push(group(L.g_only, toggle("alert", L.alert) + toggle("nw", L.newf) + toggle("fees", L.fees)));
-  if (PRESETS.total.length) html.push(group(L.g_total, chips("total", [["", L.any], ...PRESETS.total.map(v => [v, L.upto(kk(v))])])));
-  if (PRESETS.area.length) html.push(group(L.g_area, chips("area", [["", L.any], ...PRESETS.area.map(v => [v, L.from(v)])])));
+  html.push(group(L.g_total, chips("total", [["", L.any], ...PRESETS.total.map(v => [v, L.upto(kk(v))])]) + range("tmin", "total", 1000)));
+  html.push(group(L.g_rent, range("rmin", "rent", 1000)));
+  html.push(group(L.g_area, chips("area", [["", L.any], ...PRESETS.area.map(v => [v, L.from(v)])]) + range("area", "amax", 5)));
+  html.push(group(L.g_furn, chips("furn", [["furnished", L.furn.f], ["partly furnished", L.furn.p], ["unfurnished", L.furn.u], ["?", L.furn.n]], true)));
   html.push(group(L.g_rooms, chips("rooms", [["1","1"],["2","2"],["3","3"],["4","4+"]], true)));
   html.push(group(L.g_zone, chips("zone", Object.entries(DATA.zones), true)));
   if (p && DATA.items.some(i => (i.dist[p.key] || {}).mhd))
@@ -294,6 +306,8 @@ function drawBar(){
   html.push(group(L.g_sort, chips("sort", sorts)));
   html.push(`<div class="fg"><button type="button" class="link" id="reset">${esc(L.reset)}</button></div>`);
   $("fbar").innerHTML = html.join("");
+  for (const el of $("fbar").querySelectorAll("input[data-r]"))
+    el.oninput = e => { state[e.target.dataset.r] = e.target.value; SHOWN = 60; syncChips(); render(); };
   $("f-avail").onchange = e => { state.avail = e.target.value; SHOWN = 60; render(); };
   $("f-q").oninput = e => { state.q = e.target.value; SHOWN = 60; render(); };
   $("reset").onclick = () => { Object.assign(state, JSON.parse(JSON.stringify(DEF))); SHOWN = 60; drawBar(); render(); };
@@ -314,8 +328,17 @@ function filtered(){
     if (state.alert && i.block) return false;
     if (state.nw && !i.new) return false;
     if (state.fees && !(i.fees || i.incl)) return false;
-    if (tot && (i.total || i.price || 0) > tot) return false;
+    const t = i.total || i.price || 0, pr = i.price || 0;
+    if (tot && t > tot) return false;
+    if (+state.tmin && t < +state.tmin) return false;
+    if (+state.rent && pr > +state.rent) return false;
+    if (+state.rmin && pr < +state.rmin) return false;
     if (ar && (i.area || 0) < ar) return false;
+    if (+state.amax && i.area && i.area > +state.amax) return false;
+    if (state.furn.length) {
+      const f = ["unfurnished", "partly furnished", "furnished"].find(x => i.labels.includes(x)) || "?";
+      if (!state.furn.includes(f)) return false;
+    }
     if (state.rooms.length && !state.rooms.some(r => r === "4" ? (i.rooms || 0) >= 4 : i.rooms === +r)) return false;
     if (state.zone.length && !state.zone.includes(i.zone)) return false;
     if (mx && pk) { const m = (i.dist[pk] || {}).mhd; if (!m || m > mx) return false; }
@@ -434,6 +457,7 @@ function drawWatcher(){
   if ((af.skip_labels || []).length) bits.push(`${L.k_skip}: ${af.skip_labels.join(", ")}`);
   if ((af.require_labels || []).length) bits.push(`${L.k_need}: ${af.require_labels.join(", ")}`);
   if ((af.skip_words || []).length) bits.push(`${L.k_words}: ${af.skip_words.join(", ")}`);
+  if ((af.furniture || []).length) bits.push(`${L.g_furn.toLowerCase()}: ${af.furniture.join(" / ")}`);
   if (af.available_by) bits.push(`${L.k_by}: ${af.available_by}`);
   DATA.places.filter(p => p.max_minutes).forEach(p => bits.push(`${p.name} ≤ ${p.max_minutes} ${L.min}`));
   $("kv").innerHTML = `<dt>${L.k_total}</dt><dd><b class="num hi">${DATA.count}</b></dd><dt>${L.k_new}</dt><dd><b class="num hi">${DATA.new24}</b></dd>`

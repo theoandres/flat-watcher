@@ -73,6 +73,7 @@ MAX_ROOMS = int(_F.get("max_rooms", 0) or 0)
 _FI = CFG.get("filters") or {}
 SKIP_LABELS = [str(x).strip().lower() for x in (_FI.get("skip_labels") or []) if str(x).strip()]
 REQUIRE_LABELS = [str(x).strip().lower() for x in (_FI.get("require_labels") or []) if str(x).strip()]
+FURNITURE = [str(x).strip().lower() for x in (_FI.get("furniture") or []) if str(x).strip()]
 SKIP_WORDS = [str(x).strip() for x in (_FI.get("skip_words") or []) if str(x).strip()]
 AVAIL_BY = str(_FI.get("available_by") or "")
 DB = E("DB_PATH", os.path.join(HERE, "..", "state", "flats.db"))
@@ -1293,6 +1294,10 @@ def alert_block(x):
     if too_late(x):
         return "late"
     lab = labels(x.get("tags"))
+    if FURNITURE:
+        fur = next((f for f in ("unfurnished", "partly furnished", "furnished") if f in lab), None)
+        if fur and fur not in FURNITURE:
+            return "furn"
     if any(l in lab for l in SKIP_LABELS):
         return "label"
     if REQUIRE_LABELS and not all(l in lab for l in REQUIRE_LABELS):
@@ -1433,7 +1438,7 @@ def write_public(c, report_rows):
     items.sort(key=lambda i: (i["old"], -i["first_seen"]))
     health = [{"name": SOURCES[k][0], "ok": not r[1], "count": r[0], "error": r[1] or ""} for k, r in report_rows.items()]
     out = {"updated": int(now), "lang": LANG, "criteria": criteria_text(), "repo": E("GITHUB_REPOSITORY", ""),
-           "alert_filters": {"skip_labels": SKIP_LABELS, "require_labels": REQUIRE_LABELS, "skip_words": SKIP_WORDS,
+           "alert_filters": {"furniture": FURNITURE, "skip_labels": SKIP_LABELS, "require_labels": REQUIRE_LABELS, "skip_words": SKIP_WORDS,
                              "available_by": AVAIL_BY},
            "count": len(items), "new24": sum(1 for i in items if i["new"]), "sources": health,
            "places": [{"key": k, "name": n, "lat": la, "lon": lo, "max_minutes": MAX_MIN.get(k, 0)}
@@ -1645,6 +1650,9 @@ if _bad:
     sys.exit(f"config.toml: unknown district(s) {_bad}. Use the exact names from README.md, "
              f"e.g. \"Brno-střed\". Valid names: {', '.join(MC_POLY)}")
 _badl = [l for l in SKIP_LABELS + REQUIRE_LABELS if l not in {v.lower() for v in _TAG_EN.values()}]
+_badf = [f for f in FURNITURE if f not in ("furnished", "partly furnished", "unfurnished")]
+if _badf:
+    sys.exit(f"config.toml: furniture can only contain \"furnished\", \"partly furnished\" and \"unfurnished\", not {_badf}")
 if _badl:
     print(f"warning: config.toml label(s) {_badl} are not labels the watcher produces; they will never match", file=sys.stderr)
 

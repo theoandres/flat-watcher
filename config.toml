@@ -37,6 +37,12 @@ max_rooms = 0              # 0 = any
 #   "agency fee", "no agency fee", "available now",
 #   "companies only", "non-residential", "studio/atelier", "no permanent residence"
 #
+# Furniture you are OK with. [] = any. Examples:
+#   ["furnished", "partly furnished"]   only (partly) furnished flats
+#   ["unfurnished"]                     only empty flats
+# Most listings don't say; those are always sent.
+furniture = []
+#
 # Never alert me about flats with ANY of these labels:
 skip_labels = ["companies only", "non-residential", "no permanent residence"]
 # Only alert me about flats that have ALL of these labels, e.g. ["lift"].
