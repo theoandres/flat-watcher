@@ -1,0 +1,94 @@
+# ============================================================================
+#  FLAT WATCHER SETTINGS
+#  This is the only file you need to edit. Change a value, click
+#  "Commit changes", and the next check (within ~10 minutes) uses it.
+#
+#  Changing a setting never floods you with alerts: the first check after a
+#  change saves everything that matches as "already seen" (you can still see
+#  it all on the dashboard) and sends one short summary. After that you only
+#  get alerts for flats that are actually new.
+# ============================================================================
+
+language = "en"            # "en" = English, "cs" = Czech (alerts and dashboard)
+
+# ---------------------------------------------------------------- money (CZK)
+[price]
+max_rent  = 25000          # monthly rent, without utilities/fees
+max_total = 28000          # rent + utilities/fees together. A listing that
+                           # doesn't mention fees is still shown (better one
+                           # alert too many than missing a good flat).
+min_rent  = 6000           # anything cheaper is almost always a single room
+
+# ---------------------------------------------------------------- the flat
+[flat]
+min_area  = 30             # m²
+max_area  = 0              # m², 0 = no upper limit
+min_rooms = 0              # 1 = 1+kk/1+1, 2 = 2+kk/2+1 ... 0 = any
+max_rooms = 0              # 0 = any
+
+# ---------------------------------------------------------------- alert filters
+# These decide which flats you get an ALERT for. Everything else that passes the
+# basics above still shows on the dashboard (switch off "matches my alert
+# settings" there to see it), so nothing is lost, it just doesn't ping you.
+[filters]
+# Labels the watcher reads from each listing:
+#   "lift", "no lift", "furnished", "partly furnished", "unfurnished",
+#   "balcony", "loggia", "terrace", "pets OK", "no pets",
+#   "agency fee", "no agency fee", "available now",
+#   "companies only", "non-residential", "studio/atelier", "no permanent residence"
+#
+# Never alert me about flats with ANY of these labels:
+skip_labels = ["companies only", "non-residential", "no permanent residence"]
+# Only alert me about flats that have ALL of these labels, e.g. ["lift"].
+# Careful: many listings don't mention things at all, and a flat without the
+# label is skipped. Leave [] if unsure.
+require_labels = []
+# Skip listings whose title or text contains any of these words (any language
+# the listing uses, case and accents ignored), e.g. ["suterén", "sdílený"].
+skip_words = []
+# Latest move-in date, e.g. "2027-03-01". "" = any date.
+# Flats that don't say when they're free are always sent.
+available_by = ""
+
+# ---------------------------------------------------------------- where
+[location]
+# "*" = all of Brno. Or pick districts by their official names, e.g.
+#   districts = ["Brno-střed", "Brno-Královo Pole", "Brno-Žabovřesky"]
+# All 29 names are listed in README.md.
+districts = ["*"]
+
+# Places you travel to. For each one the alert shows the straight-line
+# distance and the average door-to-door public transport time (IDS JMK
+# timetable) for arriving between `arrive_from` and `arrive_to` on a weekday.
+# Add, remove or rename freely. Find coordinates by right-clicking a spot in
+# Google Maps or mapy.cz.
+# max_minutes: only alert me if public transport to this place takes at most
+# this long (0 = no limit). Flats whose time can't be worked out are still sent.
+[[location.places]]
+name        = "City centre (Zelný trh)"
+lat         = 49.19231
+lon         = 16.60895
+arrive_from = "08:00"
+arrive_to   = "18:00"
+max_minutes = 0
+
+# Example of a second place: delete the "#" at the start of the lines below
+# and fill in your own.
+# [[location.places]]
+# name        = "Work"
+# lat         = 49.20000
+# lon         = 16.60000
+# arrive_from = "08:00"
+# arrive_to   = "09:30"
+# max_minutes = 35
+
+# ---------------------------------------------------------------- alerts
+[alerts]
+# WHERE alerts go is not set here: it's in the repo's Settings > Secrets
+# (so the links stay private). See README.md, step 2.
+daily_summary_at = "21:00" # short "still running, N new today" message; "" = off
+source_down_after = 6      # alert if a portal returns nothing for this many checks in a row
+
+# Portals to check. Delete one from the list to stop checking it.
+sources = ["sreality", "bezrealitky", "idnes", "bazos", "ulovdomov",
+           "realitybrno", "realitymix", "eurobydleni"]

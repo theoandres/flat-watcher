@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat watcher · Brno</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root{
+    --bg:#f6f7f9;--card:#fff;--text:#1b1f24;--muted:#5d6672;--line:#e3e6ea;
+    --accent:#0f766e;--accent-soft:#e6f4f2;--new:#c2410c;--new-soft:#fff1e8;
+    --good:#15803d;--mid:#b45309;--far:#b91c1c;--radius:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f1316;--card:#171c20;--text:#e7eaed;--muted:#9aa4ae;--line:#2a3138;
+      --accent:#2dd4bf;--accent-soft:#12302d;--new:#fb923c;--new-soft:#3a2214;
+      --good:#4ade80;--mid:#fbbf24;--far:#f87171}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  header{padding:18px 20px 8px;max-width:1500px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:13px}
+  .sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .src{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+  .src.bad{border-color:var(--far);color:var(--far)}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px}
+  @media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.mapcol{order:-1;position:static}}
+  main,.mapcol{min-width:0}
+  @media (max-width:600px){header,.wrap{padding-left:12px;padding-right:12px}.item .ph{aspect-ratio:16/9}}
+  .bar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+  .f{display:flex;flex-direction:column;gap:3px}
+  .f>span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .f input[type=number],.f select,.f input[type=date],.f input[type=search]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);min-width:0}
+  .f input[type=number]{width:96px}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);cursor:pointer;user-select:none}
+  .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+  .toggle input{width:18px;height:18px;accent-color:var(--accent)}
+  .reset{font:inherit;font-size:13px;border:0;background:none;color:var(--accent);cursor:pointer;padding:4px 0}
+  .count{font-size:14px;color:var(--muted);margin:0 0 10px}
+  .count b{color:var(--text)}
+  ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .item{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;transition:box-shadow .15s,border-color .15s}
+  .item.hl{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  @media (max-width:600px){.item{grid-template-columns:1fr}}
+  .ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;background:var(--line);display:block}
+  .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 4px}
+  .t a{font-weight:650;font-size:17px;color:var(--text);text-decoration:none}
+  .t a:hover{text-decoration:underline}
+  .badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--new-soft);color:var(--new)}
+  .badge.muted{background:var(--bg);color:var(--muted);font-weight:500}
+  .price{font-size:16px;font-weight:650}
+  .price small{font-weight:400;color:var(--muted);font-size:13px}
+  .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .tr{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px}
+  .tr b.g{color:var(--good)}.tr b.y{color:var(--mid)}.tr b.r{color:var(--far)}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .tag{font-size:12px;padding:1px 7px;border-radius:5px;background:var(--accent-soft);color:var(--text)}
+  .foot{margin-top:8px;font-size:12px;color:var(--muted)}
+  .why{font-size:12px;color:var(--mid);margin-top:4px}
+  .mapcol{position:sticky;top:10px;align-self:start}
+  #map{height:calc(100vh - 40px);min-height:380px;border-radius:var(--radius);border:1px solid var(--line);margin-top:10px}
+  @media (max-width:1000px){#map{height:340px}}
+  .more{display:block;margin:16px auto;font:inherit;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+  .empty{padding:30px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius)}
+  .err{margin:20px;padding:16px;border-radius:var(--radius);background:var(--new-soft);color:var(--new)}
+  .help{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="h1">Flats for rent in Brno</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="sources" id="sources"></div>
+</header>
+<div class="wrap">
+  <main>
+    <div class="bar" id="bar">
+      <label class="toggle"><input type="checkbox" id="f-alert" checked> <span id="l-alert">Matches my alert settings</span></label>
+      <label class="toggle"><input type="checkbox" id="f-new"> <span id="l-new">New in last 24 h</span></label>
+      <div class="f"><span id="l-total">Max total / month</span><input type="number" id="f-total" step="500" min="0" placeholder="any"></div>
+      <div class="f"><span id="l-area">Min m²</span><input type="number" id="f-area" step="5" min="0" placeholder="any"></div>
+      <div class="f"><span id="l-rooms">Rooms</span><div class="chips" id="f-rooms"></div></div>
+      <div class="f"><span id="l-zone">Area</span><div class="chips" id="f-zone"></div></div>
+      <div class="f" id="f-mhd-wrap"><span id="l-mhd">Max transit</span><select id="f-mhd"></select></div>
+      <div class="f"><span id="l-must">Must have</span><div class="chips" id="f-must"></div></div>
+      <div class="f"><span id="l-avail">Free by</span><input type="date" id="f-avail"></div>
+      <div class="f"><span id="l-q">Search</span><input type="search" id="f-q" placeholder="street, district…"></div>
+      <div class="f"><span id="l-sort">Sort</span><select id="f-sort"></select></div>
+      <button class="reset" id="reset">Reset filters</button>
+    </div>
+    <p class="count" id="count"></p>
+    <ul class="list" id="list"></ul>
+    <button class="more" id="more" hidden>Show more</button>
+  </main>
+  <aside class="mapcol"><div id="map"></div><div class="help" id="legend"></div></aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+"use strict";
+const I18N = {
+  en: {h1:"Flats for rent in Brno", updated:"Updated", ago:"ago", min:"min", h:"h", alert:"Matches my alert settings",
+       newf:"New in last 24 h", total:"Max total / month", area:"Min m²", rooms:"Rooms", zone:"Area", mhd:"Max transit",
+       must:"Must have", avail:"Free by", q:"Search", sort:"Sort", reset:"Reset filters", any:"any", more:"Show more",
+       showing:(n,t)=>`Showing <b>${n}</b> of ${t} flats`, none:"No flats match these filters. Try loosening them.",
+       sNew:"Newest first", sCheap:"Cheapest (total)", sBig:"Biggest", sAvail:"Soonest available", sTo:p=>`Quickest to ${p}`,
+       fees:"fees", incl:"incl. fees", nofees:"fees not stated", deposit:"deposit", total_:"total", NEW:"NEW",
+       before:"listed before watching started", seen:"first seen", also:"also on", transit:"transit", open:"Open listing",
+       why:{late:"Free too late for your alert settings", label:"Has / lacks a label from your alert settings",
+            word:"Contains a word you skip", far:"Too far for your max_minutes"},
+       srcBad:"down", edit:"Change settings", stale:"⚠️ Data is more than 1 hour old: the scheduled check may have stopped.",
+       loadErr:"Couldn't load the data yet. If the watcher was just set up, wait for its first run (about 5 minutes) and reload.",
+       must_opts:{"lift":"lift","balcony":"balcony","loggia":"loggia","terrace":"terrace","furnished":"furnished","pets ok":"pets OK","no agency fee":"no agency fee"},
+       zone_all:"all", today:"today", yest:"yesterday",
+       legend:p=>`Dots: transit to ${p} <b style="color:var(--good)">≤ 20 min</b>, <b style="color:var(--mid)">≤ 35 min</b>, <b style="color:var(--far)">longer</b>, grey = unknown. Dashed = approximate position. Click a dot to jump to the flat.`},
+  cs: {h1:"Byty k pronájmu v Brně", updated:"Aktualizováno", ago:"", min:"min", h:"h", alert:"Odpovídá nastavení zpráv",
+       newf:"Nové za 24 h", total:"Max. celkem / měsíc", area:"Min. m²", rooms:"Pokoje", zone:"Oblast", mhd:"Max. MHD",
+       must:"Musí mít", avail:"Volné do", q:"Hledat", sort:"Řazení", reset:"Zrušit filtry", any:"cokoli", more:"Zobrazit další",
+       showing:(n,t)=>`Zobrazeno <b>${n}</b> z ${t} bytů`, none:"Filtrům nic neodpovídá. Zkus je povolit.",
+       sNew:"Nejnovější", sCheap:"Nejlevnější (celkem)", sBig:"Největší", sAvail:"Nejdřív volné", sTo:p=>`Nejrychleji na ${p}`,
+       fees:"zálohy", incl:"vč. poplatků", nofees:"zálohy neuvedeny", deposit:"kauce", total_:"celkem", NEW:"NOVÉ",
+       before:"už před spuštěním", seen:"poprvé", also:"také na", transit:"MHD", open:"Otevřít inzerát",
+       why:{late:"Volné až po termínu ze zpráv", label:"Štítek ze zpráv chybí / vadí", word:"Obsahuje vynechané slovo", far:"Moc daleko (max_minutes)"},
+       srcBad:"nejede", edit:"Změnit nastavení", stale:"⚠️ Data jsou starší než hodina: plánovaná kontrola se možná zastavila.",
+       loadErr:"Data se zatím nepodařilo načíst. Pokud byl hlídač právě nastaven, počkej na první běh (asi 5 minut) a obnov stránku.",
+       must_opts:{"lift":"výtah","balcony":"balkon","loggia":"lodžie","terrace":"terasa","furnished":"vybavený","pets ok":"zvíře OK","no agency fee":"bez provize"},
+       zone_all:"vše", today:"dnes", yest:"včera",
+       legend:p=>`Tečky: MHD na ${p} <b style="color:var(--good)">≤ 20 min</b>, <b style="color:var(--mid)">≤ 35 min</b>, <b style="color:var(--far)">déle</b>, šedá = neznámo. Čárkovaně = přibližná poloha. Klik na tečku skočí na byt.`}
+};
+let L = I18N.en, DATA = null, SHOWN = 60, map, layer, markers = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kc = n => n == null ? "" : n.toLocaleString("cs-CZ").replace(/ /g, " ") + " Kč";
+const KEY = "flatwatcher-filters-v1";
+const state = Object.assign({alert:true, nw:false, total:"", area:"", rooms:[], zone:[], mhd:"", must:[], avail:"", q:"", sort:"new"},
+                            JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function chipGroup(el, options, key){
+  el.innerHTML = "";
+  for (const [val, label] of options){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    b.setAttribute("aria-pressed", state[key].includes(val));
+    b.onclick = () => {
+      const i = state[key].indexOf(val);
+      i >= 0 ? state[key].splice(i, 1) : state[key].push(val);
+      b.setAttribute("aria-pressed", i < 0); SHOWN = 60; render();
+    };
+    el.appendChild(b);
+  }
+}
+
+function ago(ts){
+  const m = Math.round((Date.now()/1000 - ts) / 60);
+  if (m < 60) return `${m} ${L.min} ${L.ago}`.trim();
+  return `${Math.round(m/60)} ${L.h} ${L.ago}`.trim();
+}
+function when(ts){
+  const d = new Date(ts*1000), t = new Date();
+  const hm = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  if (d.toDateString() === t.toDateString()) return `${L.today} ${hm}`;
+  const y = new Date(t); y.setDate(t.getDate()-1);
+  if (d.toDateString() === y.toDateString()) return `${L.yest} ${hm}`;
+  return d.toLocaleDateString([], {day:"numeric", month:"short"});
+}
+const mhdCls = m => !m ? "" : m <= 20 ? "g" : m <= 35 ? "y" : "r";
+const firstPlace = () => (DATA.places[0] || {}).key;
+
+function setup(){
+  L = I18N[DATA.lang] || I18N.en;
+  document.documentElement.lang = DATA.lang;
+  for (const [id, k] of [["h1","h1"],["l-alert","alert"],["l-new","newf"],["l-total","total"],["l-area","area"],["l-rooms","rooms"],
+                         ["l-zone","zone"],["l-mhd","mhd"],["l-must","must"],["l-avail","avail"],["l-q","q"],["l-sort","sort"],
+                         ["reset","reset"],["more","more"]]) $(id).textContent = L[k];
+  const stale = Date.now()/1000 - DATA.updated > 3600;
+  const edit = DATA.repo ? ` · <a href="https://github.com/${esc(DATA.repo)}/edit/main/config.toml">${L.edit}</a>` : "";
+  $("sub").innerHTML = `${L.updated} ${esc(ago(DATA.updated))} · ${esc(DATA.criteria)}${edit}` + (stale ? `<div class="err" style="margin:8px 0 0">${L.stale}</div>` : "");
+  $("sources").innerHTML = DATA.sources.map(s => `<span class="src ${s.ok ? "" : "bad"}" title="${esc(s.error)}">${esc(s.name)} ${s.ok ? s.count : "· " + L.srcBad}</span>`).join("");
+  chipGroup($("f-rooms"), [["1","1"],["2","2"],["3","3"],["4","4+"]], "rooms");
+  chipGroup($("f-zone"), Object.entries(DATA.zones), "zone");
+  chipGroup($("f-must"), Object.entries(L.must_opts), "must");
+  if (DATA.places.length){
+    const p0 = DATA.places[0].name;
+    $("l-mhd").textContent = `${L.mhd} · ${p0}`;
+    $("f-mhd").innerHTML = `<option value="">${L.any}</option>` + [15,20,25,30,35,40,50].map(m => `<option value="${m}">≤ ${m} ${L.min}</option>`).join("");
+  } else $("f-mhd-wrap").hidden = true;
+  $("f-sort").innerHTML = [["new",L.sNew],["cheap",L.sCheap],["big",L.sBig],["avail",L.sAvail]]
+    .concat(DATA.places.map(p => ["to:" + p.key, L.sTo(p.name)]))
+    .map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  for (const [id, k, ev] of [["f-total","total","input"],["f-area","area","input"],["f-mhd","mhd","change"],["f-avail","avail","change"],["f-q","q","input"],["f-sort","sort","change"]]){
+    $(id).value = state[k];
+    $(id).addEventListener(ev, e => { state[k] = e.target.value; SHOWN = 60; render(); });
+  }
+  if (![...$("f-sort").options].some(o => o.value === state.sort)) { state.sort = "new"; $("f-sort").value = "new"; }
+  $("f-alert").checked = state.alert; $("f-alert").onchange = e => { state.alert = e.target.checked; SHOWN = 60; render(); };
+  $("f-new").checked = state.nw; $("f-new").onchange = e => { state.nw = e.target.checked; SHOWN = 60; render(); };
+  $("reset").onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+  $("more").onclick = () => { SHOWN += 60; render(); };
+  if (DATA.places.length) $("legend").innerHTML = L.legend(esc(DATA.places[0].name)) + "<br>" + esc(DATA.transit_info);
+  setupMap();
+}
+
+function setupMap(){
+  if (!window.L || !window.L.map) { $("map").hidden = true; return; }
+  const Lf = window.L;
+  map = Lf.map("map", {scrollWheelZoom: true}).setView([49.195, 16.61], 12);
+  Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  for (const [name, poly] of Object.entries(DATA.districts))
+    Lf.polygon(poly, {color: "#0f766e", weight: 1, opacity: .5, fillOpacity: .03, interactive: false}).addTo(map).bindTooltip(name);
+  for (const p of DATA.places)
+    Lf.marker([p.lat, p.lon], {title: p.name}).addTo(map).bindPopup(`<b>${esc(p.name)}</b>`);
+  layer = Lf.layerGroup().addTo(map);
+}
+
+function filtered(){
+  const q = state.q.trim().toLowerCase(), tot = +state.total || 0, ar = +state.area || 0, mx = +state.mhd || 0;
+  const pk = firstPlace();
+  return DATA.items.filter(i => {
+    if (state.alert && i.block) return false;
+    if (state.nw && !i.new) return false;
+    const t = i.total || i.price || 0;
+    if (tot && t > tot) return false;
+    if (ar && (i.area || 0) < ar) return false;
+    if (state.rooms.length && !state.rooms.some(r => r === "4" ? (i.rooms || 0) >= 4 : i.rooms === +r)) return false;
+    if (state.zone.length && !state.zone.includes(i.zone)) return false;
+    if (mx && pk) { const m = (i.dist[pk] || {}).mhd; if (!m || m > mx) return false; }
+    if (state.must.length && !state.must.every(m => i.labels.some(l => l === m || l.startsWith(m)))) return false;
+    if (state.avail && i.avail && i.avail > state.avail) return false;
+    if (q && !(`${i.title} ${i.district} ${i.place} ${i.tags.join(" ")} ${i.src}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function sorted(items){
+  const s = state.sort, big = 1e9;
+  const by = {
+    new: (a, b) => (a.old - b.old) || (b.first_seen - a.first_seen),
+    cheap: (a, b) => (a.total || a.price || big) - (b.total || b.price || big),
+    big: (a, b) => (b.area || 0) - (a.area || 0),
+    avail: (a, b) => (a.avail || "9999") < (b.avail || "9999") ? -1 : (a.avail || "9999") > (b.avail || "9999") ? 1 : 0,
+  }[s];
+  if (by) return items.slice().sort(by);
+  const k = s.slice(3);
+  return items.slice().sort((a, b) => ((a.dist[k] || {}).mhd || big) - ((b.dist[k] || {}).mhd || big));
+}
+
+function card(i, n){
+  const cost = i.fees ? `+ ${kc(i.fees)} ${L.fees} = <b>${kc(i.total)}</b>` : i.incl ? L.incl : L.nofees;
+  const tr = DATA.places.map(p => {
+    const d = i.dist[p.key]; if (!d) return "";
+    const ap = i.approx ? "≈" : "";
+    return `<span>${esc(p.name)}: ${ap}${d.km} km${d.mhd ? ` · ${L.transit} <b class="${mhdCls(d.mhd)}">${ap}${d.mhd} ${L.min}</b>` : ""}</span>`;
+  }).join("");
+  const also = i.also.length ? ` · ${L.also} ` + i.also.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noreferrer">${esc(a.src)}</a>`).join(", ") : "";
+  const ph = i.photo ? `<a href="${esc(i.url)}" target="_blank" rel="noreferrer"><img class="ph" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.photo)}" alt="" onerror="this.style.visibility='hidden'"></a>` : `<div class="ph"></div>`;
+  return `<li class="item" id="it${n}" data-n="${n}">${ph}<div>
+    <div class="t"><a href="${esc(i.url)}" target="_blank" rel="noreferrer">${esc(i.title)}</a>
+      ${i.new ? `<span class="badge">${L.NEW}</span>` : ""}</div>
+    <div class="price">${kc(i.price) || "?"} <small>${cost}${i.deposit ? ` · ${L.deposit} ${kc(i.deposit)}` : ""}</small></div>
+    <div class="meta">📍 ${esc(i.district)} · ${esc(i.place)}</div>
+    ${tr ? `<div class="tr">🚋 ${tr}</div>` : ""}
+    ${i.tags.length ? `<div class="tags">${i.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+    ${i.block ? `<div class="why">🔕 ${esc(L.why[i.block] || i.block)}</div>` : ""}
+    <div class="foot">${esc(i.src)}${i.note ? " · " + esc(i.note) : ""}${also} · ${i.old ? L.before : `${L.seen} ${when(i.first_seen)}`}</div>
+  </div></li>`;
+}
+
+function render(){
+  save();
+  const all = sorted(filtered());
+  const list = all.slice(0, SHOWN);
+  $("count").innerHTML = L.showing(all.length, DATA.items.length);
+  $("list").innerHTML = list.length ? list.map((i, n) => card(i, DATA.items.indexOf(i))).join("") : `<li class="empty">${L.none}</li>`;
+  $("more").hidden = all.length <= SHOWN;
+  if (!layer) return;
+  layer.clearLayers(); markers = {};
+  const pk = firstPlace();
+  const col = {g: getComputedStyle(document.body).getPropertyValue("--good"), y: getComputedStyle(document.body).getPropertyValue("--mid"),
+               r: getComputedStyle(document.body).getPropertyValue("--far")};
+  for (const i of all){
+    if (i.lat == null) continue;
+    const n = DATA.items.indexOf(i), m = pk ? (i.dist[pk] || {}).mhd : null;
+    const c = col[mhdCls(m)] || "#64748b";
+    const mk = window.L.circleMarker([i.lat, i.lon], {radius: i.new ? 7 : 5, color: c, weight: i.approx ? 1 : 2, fillColor: c,
+                                                     fillOpacity: i.approx ? .25 : .7, dashArray: i.approx ? "2 3" : null});
+    mk.bindPopup(`<b><a href="${esc(i.url)}" target="_blank" rel="noreferrer">${esc(i.title)}</a></b><br>${kc(i.price)}${i.total ? ` (${L.total_} ${kc(i.total)})` : ""}<br>${esc(i.district)}`);
+    mk.on("click", () => { const el = $("it" + n); if (el) { el.scrollIntoView({behavior: "smooth", block: "center"}); hl(n); } });
+    mk.addTo(layer); markers[n] = mk;
+  }
+  for (const el of document.querySelectorAll(".item")) {
+    el.onmouseenter = () => hl(+el.dataset.n);
+  }
+}
+function hl(n){
+  for (const el of document.querySelectorAll(".item.hl")) el.classList.remove("hl");
+  const el = $("it" + n); if (el) el.classList.add("hl");
+  for (const [k, mk] of Object.entries(markers)) mk.setStyle({weight: +k === n ? 5 : 2});
+  if (markers[n]) markers[n].bringToFront();
+}
+
+fetch("data.json?t=" + Date.now(), {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { DATA = d; setup(); render(); })
+  .catch(() => { $("sub").innerHTML = `<div class="err">${I18N.en.loadErr}</div>`; $("bar").hidden = true; });
+</script>
+</body>
+</html>

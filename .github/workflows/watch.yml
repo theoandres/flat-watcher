@@ -1,0 +1,81 @@
+# Checks the portals, sends alerts and updates the dashboard.
+# Runs on a schedule, right after config.toml changes, and from the Actions tab
+# ("Run workflow"). Nothing here needs editing.
+name: Check for new flats
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"     # GitHub may start it a few minutes late; that's normal
+  push:
+    branches: [main]
+    paths: [config.toml, flats/**, dashboard/**, .github/workflows/watch.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write              # save the watcher's memory to the "state" branch
+  pages: write                 # publish the dashboard
+  id-token: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Europe/Prague
+      DB_PATH: state/flats.db
+      MHD_JSON: state/transit.json
+      PUBLIC_DIR: site
+      COST_BUDGET: "30"
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+      NTFY_URL: ${{ secrets.NTFY_URL }}
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore memory (which flats were already seen)
+        run: |
+          mkdir -p state site
+          if git fetch --depth=1 origin state 2>/dev/null; then
+            git archive FETCH_HEAD | tar -x -C state
+            echo "restored: $(ls state | tr '\n' ' ')"
+          else
+            echo "first run: starting with an empty memory"
+          fi
+
+      - name: Transit times (only when places changed or weekly)
+        run: python3 flats/transit.py --if-needed
+
+      - name: Check portals and send alerts
+        run: python3 flats/watcher.py
+
+      - name: Save memory
+        if: ${{ !cancelled() && hashFiles('state/flats.db') != '' }}
+        run: |
+          cd state
+          git init -q -b state
+          git config user.name "flat-watcher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "state $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state:state
+
+      - name: Build dashboard
+        if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
+        run: cp dashboard/index.html site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
+        with:
+          path: site
+
+      - id: deploy
+        if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
+        uses: actions/deploy-pages@v4
