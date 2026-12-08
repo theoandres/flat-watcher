@@ -15,7 +15,7 @@ It runs by itself on GitHub's servers. Nothing to install, nothing to keep runni
 
 ### 1. Open the dashboard
 
-**👉 https://OWNER.github.io/REPO/** (bookmark it, it works on the phone too)
+**👉 https://theoandres.github.io/flat-watcher/** (bookmark it, it works on the phone too)
 
 You'll see everything currently on offer in Brno with the starting settings. Play with the
 filters at the top. They're only on your screen and change nothing for the alerts.
