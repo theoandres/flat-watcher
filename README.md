@@ -142,7 +142,7 @@ OpenStreetMap boundary, not by what the listing claims.
   public transport time from every stop to your places (backward connection scan, verified
   against IDOS to within 1-2 minutes). Recomputed weekly and whenever places change.
 - `flats/districts.py`: the 29 Brno district boundaries.
-- `dashboard/index.html`: the dashboard (plain HTML + Leaflet map), published to GitHub Pages.
+- `dashboard/index.html`: the dashboard (one plain HTML file, same look as Theo's homelab), published to GitHub Pages.
 - The watcher's memory (which flats it has seen) lives in the `state` branch. Delete that
   branch to start completely from scratch.
 - `.github/workflows/watch.yml` runs it every 10 minutes; `test-alert.yml` sends a test message.
