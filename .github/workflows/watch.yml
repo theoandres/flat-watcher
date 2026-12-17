@@ -51,6 +51,8 @@ jobs:
           fi
 
       - name: Transit times (only when places changed or weekly)
+        # A transit failure must not block alerts: the watcher uses last week's transit.json.
+        continue-on-error: true
         run: python3 flats/transit.py --if-needed
 
       - name: Check portals and send alerts

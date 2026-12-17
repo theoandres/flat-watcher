@@ -117,19 +117,30 @@ def main():
     cal = list(rd("calendar.txt"))
     cdates = list(rd("calendar_dates.txt")) if "calendar_dates.txt" in z.namelist() else []
     trips = [(r["trip_id"], r["service_id"]) for r in rd("trips.txt")]
-    day = pick_day(z)
-    for _ in range(4):                        # svátek / výluka → zkus další středu
+    def services(day):
         ds, wd = day.strftime("%Y%m%d"), day.strftime("%A").lower()
         active = {r["service_id"] for r in cal if r[wd] == "1" and r["start_date"] <= ds <= r["end_date"]}
         for r in cdates:
             if r["date"] == ds:
                 (active.add if r["exception_type"] == "1" else active.discard)(r["service_id"])
-        trip_ok = {t for t, sv in trips if sv in active}
-        if len(trip_ok) > 0.3 * len(trips):
-            break
-        day += timedelta(days=7)
-    else:
-        sys.exit(f"the timetable covers none of the next Wednesdays (last tried {day}); the GTFS feed is probably outdated")
+        return active
+
+    # Svátek / prázdniny / výluka → zkus další středu. Měříme proti nejplnější středě
+    # z příštích 8 týdnů, ne proti celému feedu: ten obsahuje i víkendové a sváteční
+    # spoje a jejich podíl se mění s každým novým jízdním řádem.
+    first = pick_day(z)
+    days = [first + timedelta(days=7 * i) for i in range(8)]
+    counts = []
+    for d in days:
+        active = services(d)
+        counts.append(sum(1 for _, sv in trips if sv in active))
+    best = max(counts)
+    if best == 0:
+        sys.exit(f"the timetable covers none of the Wednesdays {days[0]}..{days[-1]}; the GTFS feed is probably outdated")
+    day = next(d for d, c in zip(days, counts) if c >= 0.9 * best)
+    active = services(day)
+    trip_ok = {t for t, sv in trips if sv in active}
+    print(f"transit: using {day} ({len(trip_ok)} trips; busiest Wednesday has {best})")
     del trips, cal, cdates
 
     sid, lat, lon, names = {}, [], [], []
