@@ -24,9 +24,8 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      site: ${{ steps.upload.outcome == 'success' }}
     env:
       TZ: Europe/Prague
       DB_PATH: state/flats.db
@@ -73,11 +72,22 @@ jobs:
         if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
         run: cp dashboard/index.html site/index.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - id: upload
+        uses: actions/upload-pages-artifact@v3
         if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
         with:
           path: site
 
+  # Separate job: deploying in the same job as the upload sometimes fails with
+  # "No artifacts named github-pages were found" because the upload isn't registered yet.
+  deploy:
+    needs: watch
+    if: ${{ !cancelled() && needs.watch.outputs.site == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: ${{ !cancelled() && hashFiles('site/data.json') != '' }}
         uses: actions/deploy-pages@v4
